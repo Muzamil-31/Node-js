@@ -10,6 +10,7 @@ import { makeQueryClient } from '@/config/session'
 import App from './App.jsx'
 import './index.css'
 import './auth.css'
+import './components/users/users.css'
 
 const client = makeQueryClient()
 

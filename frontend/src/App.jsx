@@ -16,6 +16,9 @@ const Dashboard = lazy(() => import('@/pages/dashboard/Dashboard'))
 const Students = lazy(() => import('@/pages/students/Students'))
 const Details = lazy(() => import('@/pages/students/StudentDetails'))
 const Editor = lazy(() => import('@/pages/students/StudentEditor'))
+const Users = lazy(() => import('@/pages/users/Users'))
+const UserDetails = lazy(() => import('@/pages/users/UserDetails'))
+const UserEditor = lazy(() => import('@/pages/users/UserEditor'))
 const DashboardLayout = lazy(() => import('@/layouts/DashboardLayout'))
 const NotFound = lazy(() => import('@/pages/NotFound'))
 const Showcase = import.meta.env.DEV ? lazy(() => import('@/dev/Showcase')) : null
@@ -23,6 +26,8 @@ const Showcase = import.meta.env.DEV ? lazy(() => import('@/dev/Showcase')) : nu
 const screens = {
   '/dashboard': Dashboard, '/students': Students, '/students/:id': Details,
   '/students/new': Editor, '/students/:id/edit': Editor,
+  '/users': Users, '/users/:id': UserDetails,
+  '/users/new': UserEditor, '/users/:id/edit': UserEditor,
 }
 
 const pageRoutes = admin => pages.filter(page => Boolean(page.admin) === admin).map(page => {

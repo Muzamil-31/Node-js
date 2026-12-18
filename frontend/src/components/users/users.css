@@ -1,0 +1,24 @@
+/* User management specific styles */
+.user-avatar-lg { width: 48px; height: 48px; font-size: 16px; }
+.user-avatar-xl { width: 72px; height: 72px; font-size: 24px; }
+.user-avatar-fallback { background: var(--secondary); color: var(--secondary-foreground); }
+
+/* Switch toggle styles */
+[data-state=unchecked] {
+  background-color: var(--input);
+  transition: background-color var(--fast);
+}
+[data-state=checked] {
+  background-color: var(--primary);
+}
+[data-state=checked] > [data-state=checked] {
+  transform: translateX(100%);
+}
+[data-state=unchecked]:focus-visible, [data-state=checked]:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+[data-state=unchecked]:disabled, [data-state=checked]:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

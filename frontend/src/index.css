@@ -193,3 +193,47 @@ button[data-variant=outline] { border-color: var(--input); }
 }
 [data-paused=true] * { animation-play-state: paused !important; }
 @media (forced-colors: active) { .shimmer-text { color: ButtonText; } }
+
+/* Profile avatar upload */
+.avatar-upload { position: relative; }
+.avatar-upload-button {
+  position: absolute; bottom: 8px; right: 8px;
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--primary); color: var(--primary-foreground);
+  display: grid; place-items: center; border: 2px solid var(--card);
+  box-shadow: var(--shadow); cursor: pointer;
+  transition: transform var(--fast), box-shadow var(--fast);
+}
+.avatar-upload-button:hover { transform: scale(1.1); box-shadow: 0 4px 12px var(--primary-foreground); }
+.avatar-remove-button {
+  position: absolute; bottom: 8px; left: 8px;
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--destructive); color: white;
+  display: grid; place-items: center; border: 2px solid var(--card);
+  box-shadow: var(--shadow); cursor: pointer;
+}
+.password-toggle {
+  position: absolute; right: 12px; top: calc(50% + 7px); transform: translateY(-50%);
+  background: none; border: none; color: var(--muted-foreground);
+  display: grid; place-items: center; width: 36px; height: 36px; border-radius: 8px;
+  cursor: pointer; transition: background var(--fast), color var(--fast);
+}
+.password-toggle:hover { background: var(--muted); color: var(--foreground); }
+.section-head { margin-bottom: 22px; }
+.section-head h2 { font-size: 17px; font-weight: 590; }
+.learner-profile { padding: clamp(18px, 4cqi, 36px); }
+.learner-profile header { gap: 18px; flex-wrap: wrap; }
+.learner-profile .user-avatar-xl { width: 72px; height: 72px; font-size: 24px; }
+.learner-profile header > div:first-of-type { flex: 1 1 200px; }
+.learner-profile dl { border-top: 1px solid var(--border); margin-top: 26px; padding-top: 24px; gap: 24px; }
+.learner-profile dd { margin-top: 6px; font-weight: 540; }
+.learner-form { max-width: 640px; display: grid; gap: 26px; }
+.learner-form fieldset { min-width: 0; display: grid; gap: 20px; }
+.learner-form legend { font-size: 17px; font-weight: 590; margin-bottom: 16px; }
+.learner-form footer { justify-content: end; border-top: 1px solid var(--border); padding-top: 22px; flex-wrap: wrap; }
+.learner-fields { display: grid; gap: 20px; }
+.learner-fields dt { color: var(--muted-foreground); font-size: 13px; }
+.learner-fields dd { margin-top: 4px; }
+@media (max-width: 740px) {
+  .learner-profile dl { grid-template-columns: minmax(0, 1fr); }
+}

@@ -15,7 +15,9 @@ export const pages = [
   { path: '/students/new', title: 'Add student', parent: '/students', admin: true, icon: UserPlus },
   { path: '/students/:id', title: 'Student details', parent: '/students', icon: GraduationCap },
   { path: '/students/:id/edit', title: 'Edit student', parent: '/students/:id', admin: true, icon: Pencil },
+  { path: '/users/new', title: 'Add user', parent: '/users', admin: true, icon: UserPlus },
   { path: '/users/:id', title: 'User details', parent: '/users', admin: true, icon: CircleUserRound },
+  { path: '/users/:id/edit', title: 'Edit user', parent: '/users/:id', admin: true, icon: Pencil },
   { path: '/settings/password', title: 'Change password', parent: '/settings', icon: LockKeyhole },
 ]
 

@@ -36,6 +36,28 @@ export function authService({ client, logout } = api) {
       const response = await client.put('/auth/resetpassword/' + encodeURIComponent(code), { password })
       return normalizeUser(response.data)
     },
+    async getProfile() {
+      const response = await client.get('/users/profile/me', { protected: true })
+      return normalizeUser(response.data)
+    },
+    async updateProfile({ name, email }) {
+      const response = await client.put('/users/profile/me', { name, email }, { protected: true })
+      return normalizeUser(response.data)
+    },
+    async uploadAvatar(file, onProgress) {
+      const formData = new FormData()
+      formData.append('avatar', file)
+      const response = await client.put('/users/avatar', formData, {
+        protected: true,
+        headers: { 'Content-Type': 'multipart/form-data' },
+        onUploadProgress: onProgress,
+      })
+      return normalizeUser(response.data)
+    },
+    async updatePassword({ currentPassword, newPassword }) {
+      const response = await client.put('/auth/updatepassword', { currentPassword, newPassword }, { protected: true })
+      return normalizeUser(response.data)
+    },
     logout,
   }
 }

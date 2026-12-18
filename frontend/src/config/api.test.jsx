@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { resolveApiBaseUrl } from '@/config/api.js'
+import { resolveApiBaseUrl } from '@/config/api'
 
 describe('public API configuration', () => {
   it('defaults to the local Express API', () => {
