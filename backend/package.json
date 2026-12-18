@@ -1,0 +1,26 @@
+{
+  "name": "student-management-backend",
+  "version": "1.0.0",
+  "description": "Student records, authentication and user management",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "first-admin": "node scripts/first-admin.js",
+    "test": "node --test --test-isolation=none"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cloudinary": "^2.12.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "dotenv": "^16.3.1",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^8.0.0",
+    "multer": "^2.5.0",
+    "nodemailer": "^10.6.7",
+    "zod": "^4.6.7"
+  },
+  "type": "module"
+}
