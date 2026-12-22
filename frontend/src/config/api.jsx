@@ -1,6 +1,8 @@
 const localApi = 'http://localhost:5000/api'
 
 export function resolveApiBaseUrl(value) {
+  if (value?.trim() === '/api') return '/api'
+
   const url = new URL(value?.trim() || localApi)
   const local = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)
   if (url.protocol !== 'https:' && !(local && url.protocol === 'http:')) {
