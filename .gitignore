@@ -1,0 +1,26 @@
+node_modules/
+.env
+.env.*
+!.env.example
+
+/.pre-merge/
+
+# Local recovery tools, private credentials and backups
+/reset-test-admin.mjs
+*.pem
+*.key
+*.p12
+*.pfx
+*.bak
+*.backup
+*.bson
+/backups/
+/dump/
+/.vscode/
+
+# Generated verification artifacts
+coverage/
+dist/
+*.log
+/frontend/dist-phase*-check/
+/frontend/verify-phase*.mjs
