@@ -36,7 +36,7 @@ Use a supported Node.js release compatible with both lockfiles and the backend
 test runner (Node 26 was used for local verification). Use npm independently
 in each package. Install only where dependency downloads are approved.
 
-From the repository root, run `cd backend`. On a fresh checkout, run `npm ci`
+From the repository root, run `cd backend`. On a fresh checkout, run `npm install`
 and copy `.env.example` to `.env`. Keep any existing private configuration.
 Set `MONGO_URI` to a MongoDB URI with the database name `student_management`.
 Provision a random private `JWT_SECRET` of at least 32 characters through your secret manager.
@@ -49,6 +49,15 @@ removes it afterward and substitutes test doubles for email and avatar storage.
 In a second terminal, open `frontend`, run `npm ci` on a fresh checkout,
 and copy `.env.example` to `.env` only if needed. Start `npm run dev` and
 open `http://localhost:5173`. Use development credentials and isolated data.
+
+## Render backend
+
+The [Render Blueprint](render.yaml) runs `npm install` in `backend` and starts
+the API with `npm start`. Supply `MONGO_URI`, `JWT_SECRET` and the frontend
+origin `CLIENT_URL` when creating the Blueprint.
+
+For a service managed manually in Render, set Root Directory to `backend`,
+Build Command to `npm install` and Start Command to `npm start`.
 
 ## Configuration
 
