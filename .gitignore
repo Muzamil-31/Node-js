@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Build output
+dist/
+build/
+
+# Backup files
+.pre-merge/
+
+# Editor settings
+.vscode/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Local testing scripts
+/reset-test-admin.mjs
+
+# Local development reports
+/PHASE-9.5.md
+/PHASE-9.6.md
+
+# Test coverage
+coverage/
+
+# OS files
+.DS_Store
+Thumbs.db
