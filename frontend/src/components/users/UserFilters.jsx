@@ -1,15 +1,28 @@
+import { useState } from 'react'
+import { schemas } from '@/schemas/auth'
 import { Search } from 'lucide-react'
 import { Field } from '@/components/common/Fields'
 import { Button } from '@/components/ui/shadcn/button'
 import { roleOptions, statusOptions, sortFields } from '@/utils/userFilters'
 
 export function UserFilters({ view, change, clear }) {
-  const Direction = view.desc ? '▲' : '▼'
-  return <div className="learner-filters" role="search" aria-label="Filter users">
-    <Field type="search" label="Name" icon={Search} placeholder="Exact name" hint="Matches exactly" value={view.name}
-      onChange={event => change({ name: event.target.value })} />
-    <Field type="search" label="Email" icon={Search} placeholder="Exact email" hint="Matches exactly" value={view.email}
-      onChange={event => change({ email: event.target.value })} />
+  const Direction = view.desc ? '▼' : '▲'
+  const [error, setError] = useState('')
+  function apply(event) {
+    event.preventDefault()
+    const form = new FormData(event.currentTarget)
+    const name = form.get('name').trim()
+    const email = form.get('email').trim()
+    if (email && !schemas.forgot.safeParse({ email }).success) {
+      setError('Enter the complete email address.')
+      return
+    }
+    setError('')
+    change({ name, email: email.toLowerCase() })
+  }
+  return <form noValidate onSubmit={apply} className="learner-filters" role="search" aria-label="Filter users">
+    <Field type="search" label="Name" icon={Search} placeholder="Exact name" hint="Matches exactly" name="name" maxLength={50} defaultValue={view.name} />
+    <Field type="search" label="Email" icon={Search} placeholder="Exact email" hint="Matches exactly" name="email" error={error} defaultValue={view.email} />
     <label>Role<select value={view.role} onChange={event => change({ role: event.target.value })}>
       {Object.entries(roleOptions).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
     </select></label>
@@ -20,11 +33,12 @@ export function UserFilters({ view, change, clear }) {
       <label>Sort by<select value={view.sort} onChange={event => change({ sort: event.target.value, dir: '' })}>
         {Object.entries(sortFields).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
       </select></label>
-      <Button variant="outline" aria-label={view.desc ? 'Ascending, switch to descending' : 'Descending, switch to ascending'}
+      <Button variant="outline" type="button" aria-label={view.desc ? 'Descending, switch to ascending' : 'Ascending, switch to descending'}
         onClick={() => change({ dir: view.desc ? '' : 'desc' })}>
         <span aria-hidden="true">{Direction}</span>
       </Button>
     </div>
-    <Button variant="ghost" onClick={clear}>Clear filters</Button>
-  </div>
+    <Button type="submit">Search</Button>
+    <Button type="reset" variant="ghost" onClick={() => { setError(''); clear() }}>Clear filters</Button>
+  </form>
 }

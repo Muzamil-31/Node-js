@@ -12,4 +12,4 @@ export function resolveApiBaseUrl(value) {
   return url.href.replace(/\/+$/, '')
 }
 
-export const API_BASE_URL = resolveApiBaseUrl(import.meta.env.VITE_API_BASE_URL)
+export const apiBaseUrl = resolveApiBaseUrl(import.meta.env.VITE_API_BASE_URL)

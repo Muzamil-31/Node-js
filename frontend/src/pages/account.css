@@ -1,0 +1,37 @@
+.account-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+  min-width: 0;
+  container-type: inline-size;
+}
+.account-page > .panel { padding: clamp(18px, 3cqi, 32px); min-width: 0; }
+.account-page .learner-form { max-width: none; }
+.account-page .learner-form fieldset, .account-page .learner-fields {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px;
+}
+.account-page .learner-fields { margin-top: 20px; }
+.account-page .learner-profile header { display: flex; align-items: center; }
+.account-page .learner-profile .avatar-upload { flex: none; display: inline-flex; }
+.account-page .avatar-upload-button { right: -5px; bottom: -5px; width: 32px; height: 32px; }
+.account-page .avatar-upload:focus-within label { outline: 3px solid var(--ring); outline-offset: 2px; }
+.account-page .avatar-upload-button:hover { box-shadow: var(--shadow); }
+.account-page .avatar-controls { margin-top: 14px; font-size: 13px; }
+.account-page p[role=alert], .account-page .field p.text-destructive { color: var(--destructive); }
+.account-page .theme-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.account-page .theme-option {
+  padding: 16px 6px; border-radius: 12px; border: 2px solid var(--border);
+  display: grid; justify-items: center; gap: 8px; font-weight: 550;
+  transition: border-color var(--fast), background var(--fast);
+}
+.account-page .theme-option:is(:hover,[aria-pressed=true]) { border-color: var(--primary); }
+.account-page .theme-option[aria-pressed=true] { background: var(--secondary); color: var(--secondary-foreground); }
+.account-page .security-link { display: flex; align-items: center; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+.account-page .security-link a { color: var(--secondary-foreground); font-weight: 550; }
+.account-page .security-link a:hover { text-decoration: underline; }
+.account-page .password-fields .field:first-of-type { grid-column: 1 / -1; }
+@container (max-width: 570px) {
+  .account-page .learner-form fieldset, .account-page .learner-fields { grid-template-columns: minmax(0, 1fr); }
+  .account-page .learner-profile header { align-items: flex-start; flex-direction: column; }
+  .account-page .theme-options { gap: 6px; font-size: 13px; }
+}

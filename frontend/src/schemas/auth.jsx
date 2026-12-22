@@ -26,3 +26,9 @@ export const schemas = {
     path: ['confirmPassword'], message: 'Passwords do not match.',
   }),
 }
+
+export function avatarError(file) {
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) return 'Choose a JPEG, PNG or WebP image.'
+  if (!file.size || file.size > 2 * 1024 * 1024) return 'Choose a nonempty image up to 2 MiB.'
+  return ''
+}

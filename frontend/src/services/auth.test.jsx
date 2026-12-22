@@ -65,6 +65,35 @@ describe('auth contracts', () => {
 })
 
 describe('session lifecycle', () => {
+  it('cancels one read without cancelling shared refresh or retrying the abandoned read', async () => {
+    const started = Promise.withResolvers()
+    const release = Promise.withResolvers()
+    const controller = new AbortController()
+    const { service, calls } = mock(async config => {
+      if (config.url === '/auth/refresh') {
+        started.resolve(config.signal)
+        await release.promise
+        return [200]
+      }
+      return config.retried ? [200, { data: account }] : [401]
+    })
+    const abandoned = service.restore({ signal: controller.signal })
+    const active = service.restore()
+    expect(await started.promise).toBeUndefined()
+    controller.abort()
+    release.resolve()
+    await expect(abandoned).rejects.toMatchObject({ code: 'ERR_CANCELED' })
+    expect(await active).toEqual(account)
+    expect(calls.map(c => c.url)).toEqual(['/auth/me', '/auth/me', '/auth/refresh', '/auth/me'])
+  })
+  it('keeps the session when refresh is throttled', async () => {
+    const { service, api, calls } = mock(c => [c.url === '/auth/refresh' ? 429 : 401])
+    const expire = vi.fn()
+    api.onExpiry(expire)
+    await expect(service.restore()).rejects.toMatchObject({ response: { status: 429 } })
+    expect(expire).not.toHaveBeenCalled()
+    expect(calls).toHaveLength(2)
+  })
   it('shares one refresh for concurrent failures, including a delayed stale 401', async () => {
     let release
     const late = new Promise(resolve => { release = resolve })

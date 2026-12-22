@@ -11,7 +11,8 @@ const Register = lazy(() => import('@/pages/auth/Register'))
 const Forgot = lazy(() => import('@/pages/auth/ForgotPassword'))
 const Reset = lazy(() => import('@/pages/auth/ResetPassword'))
 const Unauthorized = lazy(() => import('@/pages/Unauthorized'))
-const Placeholder = lazy(() => import('@/pages/DashboardPlaceholder'))
+const Profile = lazy(() => import('@/pages/Profile'))
+const Settings = lazy(() => import('@/pages/Settings'))
 const Dashboard = lazy(() => import('@/pages/dashboard/Dashboard'))
 const Students = lazy(() => import('@/pages/students/Students'))
 const Details = lazy(() => import('@/pages/students/StudentDetails'))
@@ -24,6 +25,7 @@ const NotFound = lazy(() => import('@/pages/NotFound'))
 const Showcase = import.meta.env.DEV ? lazy(() => import('@/dev/Showcase')) : null
 
 const screens = {
+  '/profile': Profile, '/settings': Settings, '/settings/password': Settings,
   '/dashboard': Dashboard, '/students': Students, '/students/:id': Details,
   '/students/new': Editor, '/students/:id/edit': Editor,
   '/users': Users, '/users/:id': UserDetails,
@@ -31,7 +33,7 @@ const screens = {
 }
 
 const pageRoutes = admin => pages.filter(page => Boolean(page.admin) === admin).map(page => {
-  const Screen = screens[page.path] ?? Placeholder
+  const Screen = screens[page.path]
   return <Route key={page.path} path={page.path} element={<Screen page={page} />} />
 })
 

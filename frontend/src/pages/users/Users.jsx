@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { Users as UsersIcon, Plus, Shield, UserCheck } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
-import { useUsers, useUserCount } from "@/hooks/useUsers";
-import { parseFilters, toListParams } from "@/utils/userFilters";
+import { useUsers, useUserCount, useUserStat } from "@/hooks/useUsers";
+import { changeParams, parseFilters, toListParams } from "@/utils/userFilters";
 import { EmptyState, PageHeader } from "@/components/common/Feedback";
 import { Button } from "@/components/ui/shadcn/button";
 import { UserFilters } from "@/components/users/UserFilters";
@@ -26,6 +26,7 @@ export default function Users() {
   const listParams = useMemo(() => toListParams(filters), [filters]);
   const total = useUserCount();
   const active = useUserCount(true);
+  const admins = useUserStat({ role: "admin" });
   const query = useUsers(listParams);
   const view = useMemo(
     () => ({
@@ -42,7 +43,7 @@ export default function Users() {
   function change(patch) {
     setParams(
       (prev) =>
-        new URLSearchParams(toListParams({ ...parseFilters(prev), ...patch })),
+        changeParams(prev, patch),
       { replace: true, preventScrollReset: true },
     );
   }
@@ -50,6 +51,9 @@ export default function Users() {
     change({ name: "", email: "", role: "", isActive: "" });
   }
 
+  if (query.isSuccess && view.pages > 0 && view.page > view.pages) {
+    return <Navigate replace to={'?' + changeParams(params, { page: view.pages })} />
+  }
   return (
     <div className="learners">
       <title>Users · EduManage</title>
@@ -95,13 +99,13 @@ export default function Users() {
               <div>
                 <p>Administrators</p>
                 <strong>
-                  {total.data && active.data ? total.data - active.data : "—"}
+                  {admins.data ?? "—"}
                 </strong>
               </div>
             </div>
           </div>
-          <UserFilters view={view} change={change} clear={clear} />
-          {!query.isLoading && !total.isLoading && !view.total ? (
+          <UserFilters key={JSON.stringify([view.name, view.email])} view={view} change={change} clear={clear} />
+          {total.data === 0 ? (
             <EmptyState
               title="No users yet"
               description="User accounts will appear here."

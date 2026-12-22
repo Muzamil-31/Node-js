@@ -13,7 +13,7 @@ export function useStudents() {
 }
 
 export function useStudent(id) {
-  return useQuery({ queryKey: studentKeys.detail(id), queryFn: () => getStudent(id), enabled: Boolean(id) })
+  return useQuery({ queryKey: studentKeys.detail(id), queryFn: ({ signal }) => getStudent(id, signal), enabled: Boolean(id) })
 }
 
 // Keep late responses from repopulating a signed-out or replaced session.

@@ -53,7 +53,7 @@ export default function DashboardLayout() {
       <Navbar mobile={mobile} user={user} open={open} onToggle={toggle} onLogout={requestLogout} />
       <main id="workspace" tabIndex={-1} ref={content}>
         <Suspense fallback={<DashboardSkeleton />}>
-          <div className="workspace-page" key={pathname}><Outlet /></div>
+          <div className="workspace-page" key={pathname}><Outlet context={{ requestLogout }} /></div>
         </Suspense>
       </main>
     </div>

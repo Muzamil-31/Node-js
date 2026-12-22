@@ -1,7 +1,13 @@
-import { api } from './api'
+import { api, InvalidResponse } from './api'
+
+function validStudent(row) {
+  return typeof row?._id === 'string' && Boolean(row._id) &&
+    [row.name, row.email, row.course].every(value => typeof value === 'string' && value.trim()) &&
+    Number.isInteger(row.age)
+}
 
 function record({ data }) {
-  if (!data?.success || !data.data?._id) throw new Error('Invalid student response')
+  if (!data?.success || !validStudent(data.data)) throw new InvalidResponse('Invalid student response')
   return data.data
 }
 
@@ -10,8 +16,8 @@ function path(id) {
   return '/students/' + id
 }
 
-export async function getStudent(id) {
-  return record(await api.client.get(path(id), { protected: true }))
+export async function getStudent(id, signal) {
+  return record(await api.client.get(path(id), { protected: true, signal }))
 }
 
 export async function createStudent(values) {
@@ -26,10 +32,10 @@ export async function deleteStudent(id) {
   await api.client.delete(path(id), { protected: true })
 }
 
-export async function getStudents() {
-  const { data } = await api.client.get('/students', { protected: true })
-  if (!data.success || !Array.isArray(data.data) || data.data.some(row =>
-    !row?._id || typeof row.name !== 'string' || typeof row.course !== 'string' || !row.course.trim()
-  )) throw new Error('Invalid student records')
+export async function getStudents({ signal } = {}) {
+  const { data } = await api.client.get('/students', { protected: true, signal })
+  if (!data?.success || !Array.isArray(data.data) || !data.data.every(validStudent)) {
+    throw new InvalidResponse('Invalid student records')
+  }
   return data.data
 }

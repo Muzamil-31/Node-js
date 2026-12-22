@@ -114,10 +114,11 @@ export function SetActiveDialog({ user, isActive, onClose, onChanged }) {
 }
 
 export function DetailActions({ user, search }) {
+  const { user: session } = useAuth()
   const [origin, setOrigin] = useState(null)
   const navigate = useNavigate()
   return <div className="cluster">
-    <Button variant="outline" onClick={event => setOrigin(event.currentTarget)}><Trash2 />Delete</Button>
+    {user._id !== session.id && <Button variant="outline" onClick={event => setOrigin(event.currentTarget)}><Trash2 />Delete</Button>}
     <Button asChild className="learner-primary"><Link to={'/users/' + user._id + '/edit' + search}><Pencil />Edit user</Link></Button>
     {origin && <DeleteUserDialog user={user} origin={origin} onClose={() => setOrigin(null)}
       onDeleted={() => navigate('/users' + search, { replace: true })} />}

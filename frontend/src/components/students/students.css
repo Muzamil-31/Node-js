@@ -35,7 +35,7 @@
 .learner-filters label { min-width: 0; font-weight: 510; }
 .learners select {
   display: block; width: 100%; background: var(--card); color: var(--foreground);
-  border: 1px solid var(--input); padding: 0 10px; height: 43px; border-radius: 10px; margin-top: 7px;
+  border: 1px solid var(--control-border); padding: 0 10px; height: 43px; border-radius: 10px; margin-top: 7px;
 }
 .learner-table { width: 100%; table-layout: fixed; text-align: left; }
 .learner-table :is(td, th) { padding: 15px 12px; border-top: 1px solid var(--border); }

@@ -14,7 +14,7 @@ export function useUserCount(activeOnly = false) {
   const { user } = useAuth()
   return useQuery({
     queryKey: userKeys.count(activeOnly),
-    queryFn: user?.role === 'admin' ? () => getUserCount(activeOnly) : skipToken,
+    queryFn: user?.role === 'admin' ? ({ signal }) => getUserCount(activeOnly, signal) : skipToken,
   })
 }
 
@@ -22,7 +22,7 @@ export function useUserStat(filters) {
   const { user } = useAuth()
   return useQuery({
     queryKey: userKeys.count(filters),
-    queryFn: user?.role === 'admin' ? () => getUserCount(filters) : skipToken,
+    queryFn: user?.role === 'admin' ? ({ signal }) => getUserCount(filters, signal) : skipToken,
   })
 }
 
@@ -30,7 +30,7 @@ export function useUsers(params) {
   const { user } = useAuth()
   return useQuery({
     queryKey: userKeys.list(params),
-    queryFn: user?.role === 'admin' ? () => getUsers(params) : skipToken,
+    queryFn: user?.role === 'admin' ? ({ signal }) => getUsers(params, signal) : skipToken,
   })
 }
 
@@ -38,7 +38,7 @@ export function useUser(id) {
   const { user } = useAuth()
   return useQuery({
     queryKey: userKeys.detail(id),
-    queryFn: user?.role === 'admin' ? () => getUser(id) : skipToken,
+    queryFn: user?.role === 'admin' ? ({ signal }) => getUser(id, signal) : skipToken,
     enabled: Boolean(id),
   })
 }
@@ -47,16 +47,18 @@ export function useUser(id) {
 export async function writeUser(client, { operation, id, values }) {
   const session = client.getQueryData(sessionKey)
   if (!session || session.role !== 'admin') throw new Error('Administrator access required')
-  if (operation === 'delete' && id === session.id) throw new Error('You cannot delete your own account')
-  if (operation === 'setActive' && id === session.id && values?.isActive !== true) {
+  const self = id && id.toLowerCase() === session.id.toLowerCase()
+  if (operation === 'delete' && self) throw new Error('You cannot delete your own account')
+  if (self && values?.isActive === false) {
     throw new Error('You cannot deactivate your own account')
   }
   if (operation === 'update') {
-    if (id === session.id && values?.role === 'user') throw new Error('You cannot demote your own account')
-    if (values && ('role' in values || 'password' in values || 'avatar' in values)) {
+    if (self && values?.role === 'user') throw new Error('You cannot demote your own account')
+    if (values && Object.keys(values).some(key => !['name', 'email'].includes(key))) {
       throw new Error('Unsupported field for this operation')
     }
   }
+  if (operation === 'setActive' && typeof values?.isActive !== 'boolean') throw new Error('Invalid status')
   let result
   if (operation === 'delete') await deleteUser(id)
   else if (operation === 'update') result = await updateUser(id, values)
@@ -67,6 +69,10 @@ export async function writeUser(client, { operation, id, values }) {
   const queryKey = userKeys.detail(id ?? result?._id)
   if (result) client.setQueryData(queryKey, result)
   else client.removeQueries({ queryKey })
+  if (self && result) {
+    client.setQueryData(sessionKey, { ...session, name: result.name, email: result.email })
+    await client.invalidateQueries({ queryKey: ['profile', session.id] })
+  }
   // Refresh list, detail and statistic queries (dashboard statistics share the count keys).
   await client.invalidateQueries({ queryKey: ['users'] })
   return result

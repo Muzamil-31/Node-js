@@ -22,7 +22,7 @@ export function PasswordField(props) {
   const [visible, setVisible] = useState(false)
   return <Field {...props} type={visible ? 'text' : 'password'}
     trailing={<button type="button" className="field-end" disabled={props.disabled}
-      aria-label={visible ? 'Hide password' : 'Show password'} onClick={() => setVisible(!visible)}>
+      aria-label={(visible ? 'Hide ' : 'Show ') + props.label.toLowerCase()} onClick={() => setVisible(!visible)}>
       {visible ? <EyeOff size={17} /> : <Eye size={17} />}
     </button>} />
 }

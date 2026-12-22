@@ -10,8 +10,8 @@ export default function UserEditor() {
   const query = useUser(id)
   const title = id ? 'Edit user' : 'Add user'
   return <div className="learners">
-    <title>{title} · EduManage</title>
-    <PageHeader title={title} description={id ? 'Only name and email can be changed. Role and status are managed separately.' : 'Name, email and password are required. Role and active status are optional.'} />
+    <title>{title + ' · EduManage'}</title>
+    <PageHeader title={title} description={id ? 'Edit name and email here. Account status is managed in the directory.' : 'Name, email and password are required. Role and active status are optional.'} />
     {id ? (
       <UserState query={query}>
         {query.data && <UserForm key={id} user={query.data} search={search} />}

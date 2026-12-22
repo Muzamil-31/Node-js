@@ -21,7 +21,7 @@ describe('workspace navigation', () => {
 
   it('restricts management operations even when opened directly', () => {
     expect(pages.filter(p => p.admin).map(p => p.path).sort()).toEqual(
-      ['/students/new', '/students/:id/edit', '/users', '/users/:id'].sort(),
+      ['/students/new', '/students/:id/edit', '/users', '/users/:id', '/users/new', '/users/:id/edit'].sort(),
     )
     expect(navigationFor(undefined).some(p => p.admin)).toBe(false)
   })

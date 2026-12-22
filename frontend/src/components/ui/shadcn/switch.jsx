@@ -1,4 +1,4 @@
-import * as SwitchPrimitive from '@radix-ui/react-switch'
+import { Switch as SwitchPrimitive } from 'radix-ui'
 import { cn } from '@/utils/cn'
 
 export function Switch({ className, checked, onCheckedChange, disabled, id, ...props }) {
@@ -22,17 +22,5 @@ export function Switch({ className, checked, onCheckedChange, disabled, id, ...p
         )}
       />
     </SwitchPrimitive.Root>
-  )
-}
-
-export function SwitchLabel({ className, htmlFor, children, ...props }) {
-  return (
-    <SwitchPrimitive.Label
-      htmlFor={htmlFor}
-      className={cn('text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70', className)}
-      {...props}
-    >
-      {children}
-    </SwitchPrimitive.Label>
   )
 }

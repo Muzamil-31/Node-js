@@ -1,196 +1,107 @@
-import { useState, useEffect } from 'react'
+import { useRef } from 'react'
+import { Link, useOutletContext } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
-import { Shield, Eye, EyeOff, LockKeyhole, Monitor, Moon, Sun, LogOut, Info } from 'lucide-react'
+import { Shield, LockKeyhole, Monitor, Moon, Sun, LogOut } from 'lucide-react'
 import { schemas } from '@/schemas/auth'
 import { auth } from '@/services/authService'
 import { useAuth } from '@/hooks/useAuth'
+import { saveAccount } from '@/hooks/useProfile'
 import { useTheme } from '@/hooks/useTheme'
 import { errorMessage } from '@/services/api'
-import { Field } from '@/components/common/Fields'
+import { PasswordField } from '@/components/common/Fields'
 import { Button } from '@/components/ui/shadcn/button'
-import { Switch } from '@/components/ui/shadcn/switch'
 import { PageHeader } from '@/components/common/Feedback'
-import { SwitchLabel } from '@/components/ui/shadcn/switch'
-import * as Dialog from '@/components/ui/shadcn/alert-dialog'
+import { RoleBadge } from '@/components/users/UserStatus'
+import './account.css'
 
-export default function Settings() {
-  const { user, setUser } = useAuth()
-  const { theme, setTheme } = useTheme()
-  const [saving, setSaving] = useState(false)
-  const [showCurrentPassword, setShowCurrentPassword] = useState(false)
-  const [showNewPassword, setShowNewPassword] = useState(false)
-  const [logoutOpen, setLogoutOpen] = useState(false)
+const themes = [['light', Sun, 'Light'], ['dark', Moon, 'Dark'], ['system', Monitor, 'System']]
 
-  const passwordForm = useForm({
-    resolver: zodResolver(schemas.changePassword),
-    mode: 'onTouched',
-    defaultValues: {
-      currentPassword: '',
-      newPassword: '',
-      confirmPassword: '',
-    },
+function PasswordForm() {
+  const client = useQueryClient()
+  const lock = useRef(false)
+  const { register, handleSubmit, reset, setError, formState: { errors, isSubmitting } } = useForm({
+    resolver: zodResolver(schemas.changePassword), mode: 'onTouched',
+    defaultValues: { currentPassword: '', newPassword: '', confirmPassword: '' },
   })
 
-  async function handlePasswordSave(values) {
-    setSaving(true)
+  async function save(values) {
+    if (lock.current) return
+    lock.current = true
     try {
-      await auth.updatePassword({ currentPassword: values.currentPassword, newPassword: values.newPassword })
-      toast.success('Password changed')
-      passwordForm.reset()
+      const updated = await saveAccount(client, () => auth.updatePassword(values))
+      if (!updated) return
+      reset()
+      toast.success('Password changed. Other sessions have been revoked.')
     } catch (error) {
-      toast.error(errorMessage(error))
+      if (error.response?.status === 401 && error.response.data?.message === 'Password is incorrect') {
+        setError('currentPassword', { message: 'Current password is incorrect.' }, { shouldFocus: true })
+      } else setError('root.server', { message: errorMessage(error) })
     } finally {
-      setSaving(false)
+      lock.current = false
     }
   }
+  const field = name => ({ ...register(name), required: true, readOnly: isSubmitting,
+    error: errors[name]?.message, autoComplete: name === 'currentPassword' ? 'current-password' : 'new-password' })
 
-  async function handleLogout() {
-    setLogoutOpen(false)
-    try {
-      await auth.logout()
-      setUser(null)
-      toast.success('Logged out')
-    } catch (error) {
-      toast.error(errorMessage(error))
-    }
-  }
+  return <form className="panel learner-form" noValidate onSubmit={event => handleSubmit(save)(event)} aria-busy={isSubmitting}>
+    <fieldset className="password-fields">
+      <legend>Change password</legend>
+      <PasswordField label="Current password" icon={LockKeyhole} {...field('currentPassword')} />
+      <PasswordField label="New password" icon={LockKeyhole} hint="At least 6 characters, up to 72 bytes."
+        {...field('newPassword')} />
+      <PasswordField label="Confirm new password" icon={LockKeyhole} {...field('confirmPassword')} />
+    </fieldset>
+    {errors.root?.server && <p role="alert">{errors.root.server.message}</p>}
+    <footer>
+      <Button type="submit" disabled={isSubmitting}><Shield />{isSubmitting ? 'Updating…' : 'Change password'}</Button>
+    </footer>
+  </form>
+}
 
-  const themes = [
-    { value: 'light', icon: Sun, label: 'Light' },
-    { value: 'dark', icon: Moon, label: 'Dark' },
-    { value: 'system', icon: Monitor, label: 'System' },
-  ]
+export default function Settings({ page }) {
+  const { user } = useAuth()
+  const { theme, setTheme } = useTheme()
+  const { requestLogout } = useOutletContext()
+  if (page.path === '/settings/password') return <div className="account-page">
+    <title>Change password · EduManage</title>
+    <PageHeader title="Password security" description="Changing your password signs you out on other devices." />
+    <PasswordForm />
+    <Link to="/settings" className="learner-back">Back to settings</Link>
+  </div>
 
-  return <div className="learners">
+  return <div className="account-page">
     <title>Settings · EduManage</title>
     <PageHeader title="Settings" description="Manage your account preferences and security" />
-
     <section className="panel" aria-label="Theme preference">
       <h2 className="section-head">Appearance</h2>
-      <div className="learner-form" style={{ gap: 16 }}>
-        <fieldset style={{ display: 'grid', gap: 16 }}>
-          <legend>Theme</legend>
-          <div className="theme-options" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12 }}>
-            {themes.map(({ value, icon: Icon, label }) => (
-              <button
-                key={value}
-                type="button"
-                className={`theme-option ${theme === value ? 'active' : ''}`}
-                onClick={() => setTheme(value)}
-                aria-pressed={theme === value}
-                style={{
-                  padding: '16px', borderRadius: 12, border: `2px solid ${theme === value ? 'var(--primary)' : 'var(--border)'}`,
-                  background: theme === value ? 'color-mix(in srgb, var(--primary) 10%, var(--card))' : 'var(--card)',
-                  cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8,
-                  transition: 'border-color var(--fast), background var(--fast), transform var(--fast)',
-                }}
-              >
-                <Icon size={24} style={{ color: theme === value ? 'var(--primary)' : 'var(--muted-foreground)' }} />
-                <span style={{ fontWeight: 550 }}>{label}</span>
-              </button>
-            ))}
-          </div>
-        </fieldset>
+      <div className="theme-options" role="group" aria-label="Theme on this device">
+        {themes.map(([value, Icon, label]) =>
+          <button key={value} type="button" className="theme-option" onClick={() => setTheme(value)}
+            aria-pressed={theme === value}>
+            <Icon size={24} aria-hidden="true" />{label}
+          </button>)}
       </div>
     </section>
-
-    <section className="panel" aria-label="Change password">
-      <h2 className="section-head">Password</h2>
-      <form className="learner-form" onSubmit={passwordForm.handleSubmit(handlePasswordSave)} aria-busy={saving}>
-        <fieldset>
-          <legend>Change password</legend>
-          <div style={{ position: 'relative' }}>
-            <Field
-              label="Current password"
-              type={showCurrentPassword ? 'text' : 'password'}
-              icon={LockKeyhole}
-              {...passwordForm.register('currentPassword')}
-            />
-            <button
-              type="button"
-              className="password-toggle"
-              onClick={() => setShowCurrentPassword(!showCurrentPassword)}
-              aria-label={showCurrentPassword ? 'Hide current password' : 'Show current password'}
-              aria-pressed={showCurrentPassword}
-            >
-              {showCurrentPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-            </button>
-          </div>
-          <div style={{ position: 'relative' }}>
-            <Field
-              label="New password"
-              type={showNewPassword ? 'text' : 'password'}
-              icon={LockKeyhole}
-              hint="At least 6 characters, max 72 bytes"
-              {...passwordForm.register('newPassword')}
-            />
-            <button
-              type="button"
-              className="password-toggle"
-              onClick={() => setShowNewPassword(!showNewPassword)}
-              aria-label={showNewPassword ? 'Hide new password' : 'Show new password'}
-              aria-pressed={showNewPassword}
-            >
-              {showNewPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-            </button>
-          </div>
-          <Field
-            label="Confirm new password"
-            type={showNewPassword ? 'text' : 'password'}
-            icon={LockKeyhole}
-            {...passwordForm.register('confirmPassword')}
-          />
-        </fieldset>
-        <footer>
-          <Button type="submit" className="learner-primary" disabled={saving}>
-            <Shield size={16} aria-hidden="true" />
-            {saving ? 'Updating…' : 'Change password'}
-          </Button>
-        </footer>
-      </form>
-    </section>
-
     <section className="panel" aria-label="Account information">
-      <h2 className="section-head">Account information</h2>
-      <dl className="learner-fields" style={{ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}>
-        <div><dt>Name</dt><dd>{user?.name}</dd></div>
-        <div><dt>Email</dt><dd>{user?.email}</dd></div>
-        <div><dt>Role</dt><dd><span className="badge" data-tone="info">{user?.role === 'admin' ? 'Administrator' : 'Regular user'}</span></dd></div>
-        <div><dt>User ID</dt><dd>{user?.id}</dd></div>
+      <h2>Account information</h2>
+      <dl className="learner-fields">
+        <div><dt>Name</dt><dd>{user.name}</dd></div>
+        <div><dt>Email</dt><dd>{user.email}</dd></div>
+        <div><dt>Role</dt><dd><RoleBadge user={user} /></dd></div>
+        <div><dt>User ID</dt><dd>{user.id}</dd></div>
       </dl>
+      <div className="security-link"><Link to="/profile">Edit profile</Link></div>
     </section>
-
-    <section className="panel" aria-label="Danger zone">
-      <h2 className="section-head" style={{ color: 'var(--destructive)' }}>
-        <Info size={18} aria-hidden="true" style={{ color: 'var(--destructive)' }} />
-        Danger zone
-      </h2>
-      <p style={{ color: 'var(--muted-foreground)', marginBottom: 16 }}>
-        Once you log out, you will need to sign in again to access your account.
-      </p>
-      <Button variant="outline" onClick={() => setLogoutOpen(true)} style={{ color: 'var(--destructive)', borderColor: 'var(--destructive)' }}>
-        <LogOut size={16} aria-hidden="true" />
-        Log out
-      </Button>
-
-      <Dialog.AlertDialog open={logoutOpen} onOpenChange={setLogoutOpen}>
-        <Dialog.AlertDialogContent className="wrap-anywhere">
-          <Dialog.AlertDialogHeader>
-            <Dialog.AlertDialogTitle>Log out?</Dialog.AlertDialogTitle>
-            <Dialog.AlertDialogDescription>
-              You will be signed out of your account. You will need to enter your credentials to sign in again.
-            </Dialog.AlertDialogDescription>
-          </Dialog.AlertDialogHeader>
-          <Dialog.AlertDialogFooter>
-            <Dialog.AlertDialogCancel>Cancel</Dialog.AlertDialogCancel>
-            <Dialog.AlertDialogAction variant="destructive" onClick={handleLogout}>
-              Log out
-            </Dialog.AlertDialogAction>
-          </Dialog.AlertDialogFooter>
-        </Dialog.AlertDialogContent>
-      </Dialog.AlertDialog>
+    <section className="panel" aria-label="Security">
+      <h2>Account security</h2>
+      <p>Changing your password ends other sessions. Signing out ends this session only.</p>
+      <div className="security-link">
+        <Link to="/settings/password">Change password</Link>
+        <Button variant="outline" onClick={event => requestLogout(event.currentTarget)}><LogOut />Sign out</Button>
+      </div>
     </section>
   </div>
 }

@@ -1,9 +1,9 @@
 import axios from 'axios'
-import { API_BASE_URL } from '@/config/api'
+import { apiBaseUrl } from '@/config/api'
 
 export function createApi(adapter) {
   const client = axios.create({
-    baseURL: API_BASE_URL, withCredentials: true, timeout: 15000,
+    baseURL: apiBaseUrl, withCredentials: true, timeout: 15000,
     ...(adapter && { adapter }),
   })
   let refreshing
@@ -28,7 +28,12 @@ export function createApi(adapter) {
 
   client.interceptors.response.use(undefined, async error => {
     const request = error.config
+    if (request?.signal?.aborted) throw new axios.CanceledError()
     if (!request?.protected || error.response?.status !== 401 || request.session !== session) {
+      throw error
+    }
+    // This 401 is a failed credential check, even after a successful cookie refresh.
+    if (request.url === '/auth/updatepassword' && error.response.data?.message === 'Password is incorrect') {
       throw error
     }
     if (request.retried) {
@@ -45,6 +50,7 @@ export function createApi(adapter) {
         throw failure
       }).finally(() => { refreshing = undefined })
       await refreshing
+      if (request.signal?.aborted) throw new axios.CanceledError()
     }
     if (request.session !== session) throw error
     return client.request({ ...request, retried: true })
@@ -68,8 +74,11 @@ export function createApi(adapter) {
 export const api = createApi()
 
 export function errorMessage(error) {
+  if (error instanceof InvalidResponse) return 'Unexpected response from the server. Please try again.'
   if (!error.response) return 'Unable to reach the server. Check your connection and try again.'
   const { status, data } = error.response
   if (status >= 500) return 'The service is temporarily unavailable. Please try again later.'
-  return data?.message || 'The request could not be completed.'
+  return typeof data?.message === 'string' && data.message.trim() ? data.message : 'The request could not be completed.'
 }
+
+export class InvalidResponse extends Error {}

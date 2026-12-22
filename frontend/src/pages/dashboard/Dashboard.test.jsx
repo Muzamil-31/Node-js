@@ -13,7 +13,7 @@ import { dashboardMetrics, previewRows } from '@/utils/dashboardMetrics'
 import Dashboard from './Dashboard'
 
 const rows = [0, 1, 2, 3, 3.5, 4, null, undefined, -1, 5, NaN, '3'].map((gpa, i) => ({
-  _id: String(i), name: 'Student ' + i, course: i % 2 ? ' Art ' : 'ART', gpa,
+  _id: String(i), age: 20, email: 'student' + i + '@example.org', name: 'Student ' + i, course: i % 2 ? ' Art ' : 'ART', gpa,
 }))
 
 afterEach(() => vi.restoreAllMocks())
@@ -43,7 +43,21 @@ it('requests protected student data and shares concurrent fetches', async () => 
   const fetch = () => client.fetchQuery({ queryKey: studentKeys.list, queryFn: getStudents })
   await Promise.all([fetch(), fetch()])
   expect(await fetch()).toEqual(rows)
-  expect(get).toHaveBeenCalledExactlyOnceWith('/students', { protected: true })
+  expect(get).toHaveBeenCalledExactlyOnceWith('/students', { protected: true, signal: expect.any(AbortSignal) })
+})
+
+it('aborts the Axios signal when the student query is cancelled', async () => {
+  const response = Promise.withResolvers()
+  const get = vi.spyOn(api.client, 'get').mockReturnValue(response.promise)
+  const client = makeQueryClient()
+  const pending = client.prefetchQuery({ queryKey: studentKeys.list, queryFn: getStudents })
+  const { signal } = get.mock.calls[0][1]
+  expect(signal.aborted).toBe(false)
+  await client.cancelQueries({ queryKey: studentKeys.list })
+  expect(signal.aborted).toBe(true)
+  response.resolve({ data: { success: true, data: rows } })
+  await pending
+  expect(client.getQueryData(studentKeys.list)).toBeUndefined()
 })
 
 it.each([true, false])('uses server totals for activeOnly=%s', async active => {

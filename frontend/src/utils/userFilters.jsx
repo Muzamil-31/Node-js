@@ -25,7 +25,7 @@ export function parseFilters(params) {
     sort,
     desc: params.get('dir') === 'desc',
     size,
-    page: Number.isSafeInteger(requested) && requested > 0 ? requested : 1,
+    page: Number.isSafeInteger(requested) && requested > 0 && requested <= 1000000 ? requested : 1,
   }
 }
 

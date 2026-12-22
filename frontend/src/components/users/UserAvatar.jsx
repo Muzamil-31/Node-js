@@ -1,3 +1,4 @@
+import '@/components/students/students.css'
 import { useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
@@ -6,10 +7,10 @@ import { Button } from '@/components/ui/shadcn/button'
 import { errorMessage } from '@/services/api'
 
 export function UserAvatar({ name, avatar, size = 'md' }) {
-  const [failed, setFailed] = useState(false)
+  const [failed, setFailed] = useState(null)
   const classes = { md: 'user-avatar', lg: 'user-avatar-lg', xl: 'user-avatar-xl' }
-  if (avatar && !failed) {
-    return <img src={avatar} alt="" className={classes[size] || classes.md} onError={() => setFailed(true)} />
+  if (avatar && failed !== avatar) {
+    return <img src={avatar} alt="" className={classes[size] || classes.md} onError={() => setFailed(avatar)} />
   }
   const initials = name.trim().split(/\s+/).slice(0, 2).map(part => Array.from(part)[0]).join('').toUpperCase()
   return <span className={classes[size] + ' user-avatar-fallback'} aria-hidden="true">{initials}</span>

@@ -40,6 +40,8 @@ The free Sidebar is adapted for use within EduManage. The JSX adaptation retains
 
 ## Radix primitives
 
+[Switch](https://github.com/radix-ui/primitives/tree/main/packages/react/switch) (1.4.6) is used through the installed radix-ui package under the WorkOS MIT license below. The existing local wrapper styles Root and Thumb and connects boolean state to account forms and status confirmation.
+
 [Dialog](https://github.com/radix-ui/primitives/tree/main/packages/react/dialog) (1.3.6) and [Avatar](https://github.com/radix-ui/primitives/tree/main/packages/react/avatar) (1.3.5) are imported unmodified through radix-ui. Local wrappers provide drawer navigation, styling and account initials. The installed packages include the following MIT license.
 
 MIT License

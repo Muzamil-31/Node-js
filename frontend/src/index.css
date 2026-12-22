@@ -10,6 +10,7 @@
   --muted-foreground: #60667c;
   --border: #e1e4ee;
   --input: #d2d6e4;
+  --control-border: #82879c;
   --primary: #5043db;
   --primary-foreground: white;
   --secondary: #eeedff;
@@ -35,6 +36,7 @@
   --muted-foreground: #b0b1c2;
   --border: #30303b;
   --input: #454554;
+  --control-border: #81859a;
   --primary: #6353df;
   --secondary: #2e2954;
   --secondary-foreground: #c9c3ff;
@@ -109,6 +111,7 @@ button[data-variant=outline] { border-color: var(--input); }
 .field-end { right: 2px; width: 38px; height: 36px; display: grid; place-items: center; border-radius: 8px; }
 .field-end:hover { color: var(--foreground); background: var(--muted); }
 .field input { height: 43px; border-radius: 10px; }
+.field input:not(:focus-visible, [aria-invalid=true]) { border-color: var(--control-border); }
 .badge { --ink: var(--muted-foreground); display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 100px; color: var(--ink); background: color-mix(in srgb, var(--ink) 9%, var(--card)); font-weight: 550; font-size: 12px; }
 .badge::before { content: ''; width: 6px; height: 6px; background: currentColor; border-radius: 50%; }
 .badge[data-tone=success] { --ink: var(--success); }

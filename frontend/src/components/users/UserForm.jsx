@@ -1,4 +1,4 @@
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link, useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
@@ -15,10 +15,10 @@ export function UserForm({ user, search }) {
   const isEdit = Boolean(user)
   const { submit, busy } = useUserMutation()
   const schema = isEdit ? userEditSchema : userCreateSchema
-  const { register, handleSubmit, setError, watch, formState: { errors } } = useForm({
+  const { register, handleSubmit, setError, control, formState: { errors } } = useForm({
     resolver: zodResolver(schema),
     mode: 'onTouched',
-    defaultValues: {
+    defaultValues: isEdit ? { name: user.name, email: user.email } : {
       name: user?.name ?? '',
       email: user?.email ?? '',
       role: user?.role ?? 'user',
@@ -41,8 +41,7 @@ export function UserForm({ user, search }) {
       },
     })
   }
-  const isActive = watch('isActive', Boolean(user?.isActive ?? true))
-  const field = name => ({ ...register(name), error: errors[name]?.message, readOnly: busy, required: !['isActive', 'password'].includes(name) })
+  const field = name => ({ ...register(name), error: errors[name]?.message, readOnly: busy, required: true })
   return <form className="panel learner-form" noValidate onSubmit={handleSubmit(save)} aria-busy={busy}>
     <fieldset>
       <legend>Personal details</legend>
@@ -53,17 +52,18 @@ export function UserForm({ user, search }) {
     <fieldset>
       <legend>Account settings</legend>
       {isEdit ? (
-        <Field label="Role" icon={Shield} {...register('role')} readOnly={busy} disabled />
+        <Field label="Role" icon={Shield} value={user.role} readOnly />
       ) : (
         <label>Role<select {...field('role')}>
           <option value="user">Regular user</option>
           <option value="admin">Administrator</option>
         </select></label>
       )}
-      <SwitchLabel htmlFor="isActive">
-        <Switch id="isActive" checked={isActive} onCheckedChange={field('isActive').onChange} disabled={busy} />
-        <span>Active</span>
-      </SwitchLabel>
+      {!isEdit && <Controller name="isActive" control={control} render={({ field }) =>
+        <div className="cluster">
+          <Switch id="isActive" checked={field.value} onCheckedChange={field.onChange} disabled={busy} />
+          <label htmlFor="isActive">Active</label>
+        </div>} />}
     </fieldset>
     {errors.root?.server && <p className="text-destructive" role="alert">{errors.root.server.message}</p>}
     <footer>
@@ -73,3 +73,4 @@ export function UserForm({ user, search }) {
       </Button>
     </footer>
   </form>
+}
