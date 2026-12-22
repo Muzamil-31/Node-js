@@ -6,7 +6,7 @@ import mongoose from 'mongoose';
 import email from '../src/services/emailService.js';
 import storage from '../src/services/uploadService.js';
 import User from '../src/models/User.js';
-import app from '../src/app.js';
+import app, { createApp } from '../src/app.js';
 import { promoteFirstAdmin } from '../src/services/adminService.js';
 
 test('authentication, recovery, avatars, user CRUD and student permissions and persistence', async t => {
@@ -60,8 +60,52 @@ test('authentication, recovery, avatars, user CRUD and student permissions and p
   await request('GET', 'users', 403, null, registered.token);
   await request('POST', 'auth/login', 200, credentials);
   await request('POST', 'auth/login', 200, credentials);
+  await t.test('production browser sessions use secure cookies only and revoke on logout', async sub => {
+    const origin = 'https://school.example';
+    const production = createApp({ NODE_ENV: 'production', CLIENT_URL: origin, TRUSTED_PROXIES: '127.0.0.1' });
+    const listener = production.listen(0, '127.0.0.1');
+    sub.after(() => listener.close());
+    await once(listener, 'listening');
+    const url = 'http://127.0.0.1:' + listener.address().port + '/api/auth/';
+    const headers = { origin, 'x-forwarded-proto': 'https', 'content-type': 'application/json' };
+    const login = await fetch(url + 'login', { method: 'POST', headers, body: JSON.stringify(credentials) });
+    assert.equal(login.status, 200);
+    assert.equal(login.headers.get('access-control-allow-origin'), origin);
+    assert.equal(login.headers.get('access-control-allow-credentials'), 'true');
+    assert.equal('token' in await login.json(), false);
+    const cookies = login.headers.getSetCookie();
+    assert.equal(cookies.length, 2);
+    for (const value of cookies) {
+      for (const flag of ['HttpOnly', 'Secure', 'SameSite=Lax']) assert.ok(value.includes('; ' + flag));
+      assert.ok(value.includes(value.startsWith('refresh=') ? 'Path=/api/auth;' : 'Path=/;'));
+    }
+    headers.cookie = cookies.map(value => value.split(';')[0]).join('; ');
+    const refresh = await fetch(url + 'refresh', { method: 'POST', headers });
+    assert.equal(refresh.status, 200);
+    assert.equal('token' in await refresh.json(), false);
+    headers.cookie = refresh.headers.getSetCookie().map(value => value.split(';')[0]).join('; ');
+    assert.equal((await fetch(url + 'me', { headers })).status, 200);
+    const logout = await fetch(url + 'logout', { method: 'POST', headers });
+    assert.equal(logout.status, 200);
+    assert.equal(logout.headers.getSetCookie().length, 2);
+    assert.equal((await fetch(url + 'me', { headers })).status, 401);
+    assert.equal((await fetch(url + 'refresh', { method: 'POST', headers })).status, 401);
+    const clientHeaders = { 'x-forwarded-proto': 'https', 'content-type': 'application/json' };
+    const direct = await fetch(url + 'login', {
+      method: 'POST', headers: clientHeaders, body: JSON.stringify(credentials)
+    });
+    assert.equal(direct.status, 200);
+    const session = await direct.json();
+    assert.equal(typeof session.token, 'string');
+    clientHeaders.authorization = 'Bearer ' + session.token;
+    assert.equal((await fetch(url + 'me', { headers: clientHeaders })).status, 200);
+    assert.equal((await fetch(url + 'logout', { method: 'POST', headers: clientHeaders })).status, 200);
+  });
   await request('PUT', 'users/profile/me', 400, { role: 'admin' }, registered.token);
-  await request('PUT', 'users/profile/me', 200, { name: 'Updated' }, registered.token);
+  const updated = await request('PUT', 'users/profile/me', 200, { name: 'Updated' }, registered.token);
+  assert.equal(updated.data.name, 'Updated');
+  const details = await request('PUT', 'auth/updatedetails', 200, { name: 'Edited' }, registered.token);
+  assert.equal(details.data.name, 'Edited');
   await request('PUT', 'users/avatar', 400, null, registered.token);
   const large = new FormData();
   large.append('avatar', new Blob([new Uint8Array(2097153)], { type: 'image/png' }), 'large.png');
@@ -73,6 +117,13 @@ test('authentication, recovery, avatars, user CRUD and student permissions and p
   const form = new FormData();
   form.append('avatar', new Blob(['test'], { type: 'image/png' }), 'avatar.png');
   await request('PUT', 'users/avatar', 200, form, registered.token);
+  await t.test('avatar limit runs before storage and applies per account', async () => {
+    const invalid = new FormData();
+    invalid.append('unexpected', 'field');
+    for (let i = 0; i < 7; i++) await request('PUT', 'users/avatar', 400, invalid, registered.token);
+    await request('PUT', 'users/avatar', 429, form, registered.token);
+    assert.equal(storage.uploadAvatar.mock.callCount(), 1);
+  });
   const profile = await request('GET', 'users/profile/me', 200, null, registered.token);
   assert.equal(profile.data.avatar, 'https://example.org/avatar.png');
 
@@ -115,7 +166,7 @@ test('authentication, recovery, avatars, user CRUD and student permissions and p
   await request('PUT', studentPath, 403, { age: 22 }, reader.token);
   await request('DELETE', studentPath, 403, null, reader.token);
   await request('PUT', studentPath, 400, { gpa: 5 }, token);
-  await request('PUT', studentPath, 200, { age: 22 }, token);
+  assert.equal((await request('PUT', studentPath, 200, { age: 22 }, token)).data.age, 22);
   await mongoose.disconnect();
   await mongoose.connect('mongodb://127.0.0.1:27017/' + dbName);
   const saved = await request('GET', studentPath, 200, null, reader.token);
@@ -134,9 +185,19 @@ test('authentication, recovery, avatars, user CRUD and student permissions and p
   await request('PUT', path, 200, { password: 'updatedPassword' }, token);
   const login = { email: emailAddress, password: 'updatedPassword' };
   const third = await request('POST', 'auth/login', 200, login);
+  await request('PUT', 'users/avatar', 413, large, third.token);
   await request('PUT', path, 200, { isActive: false }, token);
   await request('GET', 'auth/me', 401, null, third.token);
+  await request('POST', 'auth/refresh', 401, null, null, third.cookie);
   await request('POST', 'auth/login', 401, login);
+  await t.test('reactivation and role changes cannot restore revoked sessions', async () => {
+    await request('PUT', path, 200, { isActive: true }, token);
+    await request('GET', 'auth/me', 401, null, third.token);
+    const active = await request('POST', 'auth/login', 200, login);
+    await request('PUT', path, 200, { role: 'admin' }, token);
+    await request('GET', 'auth/me', 401, null, active.token);
+    await request('POST', 'auth/refresh', 401, null, null, active.cookie);
+  });
   await request('DELETE', path, 200, null, token);
   await request('GET', path, 404, null, token);
   await request('POST', 'auth/logout', 200, null, null, reader.cookie);

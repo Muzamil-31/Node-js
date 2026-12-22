@@ -11,6 +11,6 @@ export const getAllStudents = () => Student.find();
 export const getStudentById = id => requireStudent(Student.findById(id));
 export const createStudent = data => Student.create(data);
 export const updateStudent = (id, data) => requireStudent(
-  Student.findByIdAndUpdate(id, data, { new: true, runValidators: true })
+  Student.findByIdAndUpdate(id, data, { returnDocument: 'after', runValidators: true })
 );
 export const deleteStudent = id => requireStudent(Student.findByIdAndDelete(id));

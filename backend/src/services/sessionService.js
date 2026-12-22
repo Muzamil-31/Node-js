@@ -4,17 +4,17 @@ import User from '../models/User.js';
 import ErrorResponse from '../utils/errorResponse.js';
 
 const hash = value => crypto.createHash('sha256').update(value).digest('hex');
-const cookie = { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production' };
-const refreshCookie = { ...cookie, path: '/api/auth' };
 const unauthorized = () => new ErrorResponse('Please sign in again', 401);
 
 function issue(res, status, user, sid, secret, expiresAt) {
+  const { cookie } = res.app.locals;
   const token = user.getSignedJwtToken(sid);
   res.status(status)
     .cookie('token', token, { ...cookie, expires: new Date(jwt.decode(token).exp * 1000) })
-    .cookie('refresh', [user.id, sid, secret].join('.'), { ...refreshCookie, expires: expiresAt })
+    .cookie('refresh', [user.id, sid, secret].join('.'), { ...cookie, path: '/api/auth', expires: expiresAt })
     .json({
-      success: true, token,
+      success: true,
+      ...(res.locals.includeAccessToken && { token }),
       user: { id: user.id, name: user.name, email: user.email, role: user.role }
     });
 }
@@ -47,7 +47,7 @@ export async function rotateSession(req, res) {
   const user = await User.findOneAndUpdate({
     _id: id, isActive: true,
     sessions: { $elemMatch: { sid, digest, expiresAt: { $gt: new Date() } } }
-  }, { $set: { 'sessions.$.digest': hash(secret) } }, { new: true }).select('+sessions +tokenVersion');
+  }, { $set: { 'sessions.$.digest': hash(secret) } }, { returnDocument: 'after' }).select('+sessions +tokenVersion');
   const session = user?.sessions.find(item => item.sid === sid);
   if (!session || session.version !== user.tokenVersion) throw unauthorized();
   issue(res, 200, user, sid, secret, session.expiresAt);
@@ -71,5 +71,6 @@ export async function endSession(req, res) {
       await User.updateOne({ _id: claims.id }, { $pull: { sessions: { sid: claims.sid } } });
     }
   }
-  res.clearCookie('token', cookie).clearCookie('refresh', refreshCookie);
+  const { cookie } = res.app.locals;
+  res.clearCookie('token', cookie).clearCookie('refresh', { ...cookie, path: '/api/auth' });
 }
