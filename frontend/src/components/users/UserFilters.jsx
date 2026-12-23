@@ -20,7 +20,7 @@ export function UserFilters({ view, change, clear }) {
     setError('')
     change({ name, email: email.toLowerCase() })
   }
-  return <form noValidate onSubmit={apply} className="learner-filters" role="search" aria-label="Filter users">
+  return <form noValidate onSubmit={apply} className="learner-filters user-filters" role="search" aria-label="Filter users">
     <Field type="search" label="Name" icon={Search} placeholder="Exact name" hint="Matches exactly" name="name" maxLength={50} defaultValue={view.name} />
     <Field type="search" label="Email" icon={Search} placeholder="Exact email" hint="Matches exactly" name="email" error={error} defaultValue={view.email} />
     <label>Role<select value={view.role} onChange={event => change({ role: event.target.value })}>
@@ -38,7 +38,9 @@ export function UserFilters({ view, change, clear }) {
         <span aria-hidden="true">{Direction}</span>
       </Button>
     </div>
-    <Button type="submit">Search</Button>
-    <Button type="reset" variant="ghost" onClick={() => { setError(''); clear() }}>Clear filters</Button>
+    <div className="cluster user-filter-actions">
+      <Button type="submit"><Search aria-hidden="true" />Search</Button>
+      <Button type="reset" variant="outline" onClick={() => { setError(''); clear() }}>Clear filters</Button>
+    </div>
   </form>
 }

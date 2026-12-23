@@ -72,38 +72,38 @@ export default function Users() {
         }
       />
       <UserState query={query}>
-        <section className="panel learner-results" aria-label="Directory">
-          <div className="learner-summary">
-            <div className="panel">
-              <span className="icon-tile">
-                <UsersIcon size={19} />
-              </span>
-              <div>
-                <p>Total users</p>
-                <strong>{total.data ?? "—"}</strong>
-              </div>
-            </div>
-            <div className="panel">
-              <span className="icon-tile">
-                <UserCheck size={19} />
-              </span>
-              <div>
-                <p>Active users</p>
-                <strong>{active.data ?? "—"}</strong>
-              </div>
-            </div>
-            <div className="panel">
-              <span className="icon-tile">
-                <Shield size={19} />
-              </span>
-              <div>
-                <p>Administrators</p>
-                <strong>
-                  {admins.data ?? "—"}
-                </strong>
-              </div>
+        <div className="learner-summary user-summary">
+          <div className="panel">
+            <span className="icon-tile">
+              <UsersIcon size={19} />
+            </span>
+            <div>
+              <p>Total users</p>
+              <strong>{total.data ?? "—"}</strong>
             </div>
           </div>
+          <div className="panel">
+            <span className="icon-tile">
+              <UserCheck size={19} />
+            </span>
+            <div>
+              <p>Active users</p>
+              <strong>{active.data ?? "—"}</strong>
+            </div>
+          </div>
+          <div className="panel">
+            <span className="icon-tile">
+              <Shield size={19} />
+            </span>
+            <div>
+              <p>Administrators</p>
+              <strong>
+                {admins.data ?? "—"}
+              </strong>
+            </div>
+          </div>
+        </div>
+        <section className="panel learner-results" aria-label="Directory">
           <UserFilters key={JSON.stringify([view.name, view.email])} view={view} change={change} clear={clear} />
           {total.data === 0 ? (
             <EmptyState

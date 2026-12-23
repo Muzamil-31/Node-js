@@ -1,4 +1,21 @@
 /* User management specific styles */
+.learner-filters.user-filters { align-items: start; }
+.user-filter-actions, .user-filters .mobile-sort { grid-column: 1 / -1; }
+.user-filter-actions { justify-content: flex-end; }
+@container (width > 740px) {
+  .learner-filters.user-filters {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.7fr) minmax(130px, 1fr) minmax(140px, 1fr);
+  }
+}
+@container (max-width: 520px) {
+  .user-filter-actions > button { flex: 1; }
+}
+@container (max-width: 400px) {
+  .learner-summary.user-summary, .learner-filters.user-filters { grid-template-columns: minmax(0, 1fr); }
+  .user-summary > .panel { flex-direction: row; align-items: center; }
+  .user-summary > .panel > div { display: flex; align-items: center; justify-content: space-between; flex: 1; }
+}
+
 .user-avatar-lg { width: 48px; height: 48px; font-size: 16px; }
 .user-avatar-xl { width: 72px; height: 72px; font-size: 24px; }
 .user-avatar-fallback { background: var(--secondary); color: var(--secondary-foreground); }
